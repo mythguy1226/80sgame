@@ -46,23 +46,6 @@ public class TitleScreenBehavior : MonoBehaviour
         gamemodeOptions[2].onClick.AddListener(() => SelectGamemode(3));
     }
 
-    void Update()
-    {
-        //Change gamemode based on which game mode is selected
-        switch(gamemodeSelected)
-        {
-            case 1:
-                GameModeData.activeGameMode = EGameMode.Classic;
-                break;
-            case 2:
-                GameModeData.activeGameMode = EGameMode.Competitive;
-                break;
-            case 3:
-                GameModeData.activeGameMode = EGameMode.Defense;
-                break;
-        }
-    }
-
     //Loads the scene with index 1 within the game's build settings (Should be the Join Scene)
     //Used within the StartGame button element
     public void StartGame()

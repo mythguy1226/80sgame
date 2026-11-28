@@ -18,18 +18,5 @@ public static class GameModeData
         }
     }
 
-    public static string GameModeToString()
-    {
-        switch (activeGameMode)
-        {
-            case EGameMode.Competitive:
-                return "competitive";
-            case EGameMode.Defense:
-                return "defense";
-            case EGameMode.Classic:
-                return "classic";
-            default:
-                return "unreg";
-        }
-    }
+    
 }

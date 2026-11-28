@@ -78,6 +78,21 @@ public abstract class AbsGameMode : IGameplayListener<TargetMessage>
         return !allowedBats[target.type] || target.FSM.IsActive();
     }
 
+    public string GameModeToString()
+    {
+        switch (ModeType)
+        {
+            case EGameMode.Competitive:
+                return "competitive";
+            case EGameMode.Defense:
+                return "defense";
+            case EGameMode.Classic:
+                return "classic";
+            default:
+                return "unreg";
+        }
+    }
+
     // Needs to be public for targetManager to call
     public abstract void OnTargetReset();
 

@@ -2,6 +2,7 @@ namespace GameplayEvents
 {
     public enum GameStateEventType
     {
+        Setup,
         RoundEnd,
         GameEnd,
         Quit

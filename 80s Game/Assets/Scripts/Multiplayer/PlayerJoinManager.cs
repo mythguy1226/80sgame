@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(PlayerInputManager))]
 public class PlayerJoinManager : MonoBehaviour

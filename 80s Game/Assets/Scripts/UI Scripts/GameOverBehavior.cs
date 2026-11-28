@@ -1,12 +1,11 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
+using GameplayEvents;
 
-public class GameOverBehavior : MonoBehaviour
+public class GameOverBehavior : MonoBehaviour, IGameplayListener<GameStateEvent>
 {
     //Fields for UI
     public GameObject gameOverUI;
@@ -21,40 +20,57 @@ public class GameOverBehavior : MonoBehaviour
     [SerializeField] MusicTrack gameEndTheme;
 
     private bool gameOverTransition = true;
-    
-    // Update is called once per frame
-    // This should be refactored - the game over screen is being set every frame
-    void Update()
+
+    private void OnEnable()
     {
-        //set UI based on if the game is over or not
-        gameOverUI.SetActive(GameManager.Instance.ActiveGameMode.GameOver);
-        if (gameOverUI.activeInHierarchy)
+        GameEventBus.Register<GameStateEvent>(this);
+    }
+
+    private void OnDisable()
+    {
+        GameEventBus.Unregister<GameStateEvent>(this);
+    }
+    private void OnDestroy()
+    {
+        GameEventBus.Unregister<GameStateEvent>(this);
+    }
+
+    public void OnGameplayEvent(GameStateEvent gameStateEvent)
+    {
+        if (gameStateEvent.EventType == GameStateEventType.GameEnd)
         {
-            GameManager.Instance.UIManager.activeUI = UIManager.UIType.GameOver;
-
-            //Handle transition to game over screen
-            if (gameOverTransition)
-            {
-                //Select continue button for non-mouse navigation
-                EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(continueButton);
-                GameManager.Instance.PointsManager.SaveScore();
-                
-                //Disable crosshairs and turn mouse cursor on
-                this.gameObject.GetComponent<PauseScreenBehavior>().ToggleCrosshairs(false);
-                Cursor.visible = true;
-
-                //Stop the persistent BGM and play the game end jingle
-                SoundManager.Instance.StopMusicLoop();
-                if (gameEndTheme != null)
-                    SoundManager.Instance.PlayNonloopMusic(gameEndTheme);
-
-                gameOverTransition = false;
-            }
-            Time.timeScale = 0f;
-            gameUI.SetActive(false);
+            gameOverUI.SetActive(GameManager.Instance.ActiveGameMode.GameOver);
+            HandleGameOver();
         }
     }
+
+    private void HandleGameOver()
+    {
+        GameManager.Instance.UIManager.activeUI = UIManager.UIType.GameOver;
+
+        //Handle transition to game over screen
+        if (gameOverTransition)
+        {
+            //Select continue button for non-mouse navigation
+            EventSystem.current.SetSelectedGameObject(null);
+            EventSystem.current.SetSelectedGameObject(continueButton);
+            GameManager.Instance.PointsManager.SaveScore();
+
+            //Disable crosshairs and turn mouse cursor on
+            this.gameObject.GetComponent<PauseScreenBehavior>().ToggleCrosshairs(false);
+            Cursor.visible = true;
+
+            //Stop the persistent BGM and play the game end jingle
+            SoundManager.Instance.StopMusicLoop();
+            if (gameEndTheme != null)
+                SoundManager.Instance.PlayNonloopMusic(gameEndTheme);
+
+            gameOverTransition = false;
+        }
+        Time.timeScale = 0f;
+        gameUI.SetActive(false);
+    }
+    
 
     //Change game over panel when the player continues from the summary screen
     public void ContinueToLeaderboard()

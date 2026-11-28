@@ -233,7 +233,7 @@ public class GameManager : MonoBehaviour, IGameplayListener<GameStateEvent>
     {
         // Overall Game Data
         SaveDataItem dataToSave = new SaveDataItem();
-        dataToSave.gameMode = GameModeData.GameModeToString();
+        dataToSave.gameMode = ActiveGameMode.GameModeToString();
         dataToSave.batsShot = new BatData(TargetManager.killCount);
         dataToSave.batsSpawned = new BatData(TargetManager.spawnCount);
         dataToSave.duration = (int)(Time.time - gameStartTime);

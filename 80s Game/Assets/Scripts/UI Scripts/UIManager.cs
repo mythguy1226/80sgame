@@ -7,9 +7,10 @@ using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.UI;
 using SteamIntegration;
 using GameplayEvents;
+using UnityEngine.InputSystem.LowLevel;
 //using UnityEngine.WSA;
 
-public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>
+public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGameplayListener<ModeConfigurationMessage>
 {
 
     public static Action<int> pauseEvent;
@@ -62,18 +63,30 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>
         titleScreenUI = canvas.GetComponent<TitleScreenBehavior>();
         achievementNotifs = new Queue<AchievementNotificationData>();
         GameEventBus.Register<GameStateEvent>(this);
+        GameEventBus.Register<ModeConfigurationMessage>(this);
         SteamInterface.gameOverlayEvent += SystemInterruptPause;
-    }
-
-    private void Start()
-    {
-        SetBackground();
     }
 
     public void OnGameplayEvent(GameStateEvent stateEvent)
     {
+
+        switch (stateEvent.EventType)
+        {
+            case GameStateEventType.RoundEnd:
+                HandleRoundEndSignal(stateEvent.GameMode);
+                break;
+        }
+    }
+
+    public void OnGameplayEvent(ModeConfigurationMessage configMessage)
+    {
+        SetBackground(configMessage.GameMode);
+    }
+
+    private void HandleRoundEndSignal(EGameMode eventGameMode)
+    {
         scoreBehavior.ShowNewRoundText();
-        if (stateEvent.GameMode == EGameMode.Classic)
+        if (eventGameMode == EGameMode.Classic)
         {
             scoreBehavior.ShowAccuracy();
         }
@@ -132,7 +145,7 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>
         return Instantiate(uiPrefab, modifierContainers[player].transform);
     }
 
-    private void SetBackground()
+    private void SetBackground(EGameMode eventGameMode)
     {
         if (background == null)
         {
@@ -140,19 +153,19 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>
         }
         
         //Set background for defense mode
-        if (GameModeData.activeGameMode == EGameMode.Defense)
+        if (eventGameMode == EGameMode.Defense)
         {
             background.sprite = GameManager.Instance.UIManager.defenseModeBackgrounds[PlayerPrefs.GetInt("DefenseBackground")];
         }
 
         //Set background for classic mode
-        else if (GameModeData.activeGameMode == EGameMode.Classic)
+        else if (eventGameMode == EGameMode.Classic)
         {
             background.sprite = GameManager.Instance.UIManager.classicModeBackgrounds[PlayerPrefs.GetInt("ClassicBackground")];
         }
 
         //Set background for competitive mode
-        else if (GameModeData.activeGameMode == EGameMode.Competitive)
+        else if (eventGameMode == EGameMode.Competitive)
         {
             background.sprite = GameManager.Instance.UIManager.classicModeBackgrounds[PlayerPrefs.GetInt("CompetitiveBackground")];
         }
@@ -250,5 +263,6 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>
     {
         pauseEvent = null;
         GameEventBus.Unregister<GameStateEvent>(this);
+        GameEventBus.Unregister<ModeConfigurationMessage>(this);
     }
 }
