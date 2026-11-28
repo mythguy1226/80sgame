@@ -7,7 +7,7 @@ using GameplayEvents;
 public class ClassicMode : AbsGameMode
 {
 
-    public ClassicMode() : base()
+    public ClassicMode(TargetManager man) : base(man)
     {
         ModeType = EGameMode.Classic;
 
@@ -18,7 +18,6 @@ public class ClassicMode : AbsGameMode
 
         SetupAllowedData();
         debugMode = false;
-        GameManager.Instance.SteamInterface.InitData();
         GameEventBus.Propagate(new ModeConfigurationMessage(ModeType, new TargetScoreParameters(true, false)));
     }
 

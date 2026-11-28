@@ -1,5 +1,8 @@
 public class CampaignBossFight : AbsGameMode
 {
+    public CampaignBossFight(TargetManager man) : base(man){
+    }
+
     public override void OnTargetReset()
     {
         throw new System.NotImplementedException();

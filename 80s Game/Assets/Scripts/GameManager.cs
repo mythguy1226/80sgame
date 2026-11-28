@@ -198,13 +198,13 @@ public class GameManager : MonoBehaviour, IGameplayListener<GameStateEvent>
         switch(gameModeType)
         {
             case EGameMode.Competitive:
-                ActiveGameMode = new CompetitiveMode();
+                ActiveGameMode = new CompetitiveMode(TargetManager);
                 break;
             case EGameMode.Classic:
-                ActiveGameMode = new ClassicMode();
+                ActiveGameMode = new ClassicMode(TargetManager);
                 break;
             case EGameMode.Defense:
-                ActiveGameMode = new CooperativeMode();
+                ActiveGameMode = new CooperativeMode(TargetManager);
                 break;
             default:
                 break;

@@ -4,6 +4,9 @@
 /// </summary>
 public class CampaignTimeTrialMode : AbsGameMode
 {
+    public CampaignTimeTrialMode(TargetManager man) : base(man)
+    {
+    }
     public override void OnTargetReset()
     {
         throw new System.NotImplementedException();

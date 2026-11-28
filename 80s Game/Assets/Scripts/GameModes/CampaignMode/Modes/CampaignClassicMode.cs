@@ -4,6 +4,9 @@
 /// </summary>
 public class CampaignClassicMode : AbsGameMode
 {
+    public CampaignClassicMode(TargetManager man) : base(man)
+    {
+    }
     public override void OnTargetReset()
     {
         throw new System.NotImplementedException();

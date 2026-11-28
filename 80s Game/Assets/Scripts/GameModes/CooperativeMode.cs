@@ -11,7 +11,7 @@ public class CooperativeMode : AbsGameMode
     Defendable coreObject;
     List<TargetType> specialTypes;
 
-    public CooperativeMode() : base()
+    public CooperativeMode(TargetManager man) : base(man)
     {
         ModeType = EGameMode.Defense;
 
@@ -37,7 +37,6 @@ public class CooperativeMode : AbsGameMode
         // Get number of players to pass into scaling method
         int playerCount = GameManager.Instance.GetPlayerCount();
         ScaleGameValues(playerCount);
-        GameManager.Instance.SteamInterface.InitData();
         specialTypes = new List<TargetType>();
         GameEventBus.Propagate(new ModeConfigurationMessage(ModeType, new TargetScoreParameters(false, false)));
     }

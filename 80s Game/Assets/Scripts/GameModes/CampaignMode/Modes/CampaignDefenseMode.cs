@@ -3,6 +3,9 @@
 /// </summary>
 public class CampaignDefenseMode : AbsGameMode
 {
+    public CampaignDefenseMode(TargetManager man) : base(man)
+    {
+    }
     public override void OnTargetReset()
     {
         throw new System.NotImplementedException();

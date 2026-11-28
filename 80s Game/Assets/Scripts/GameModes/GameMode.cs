@@ -30,9 +30,9 @@ public abstract class AbsGameMode : IGameplayListener<TargetMessage>
     protected bool debugMode;
     protected Dictionary<TargetType, int> numBatsMap;
 
-    public AbsGameMode()
+    public AbsGameMode(TargetManager targetMan)
     {
-        targetManager = GameManager.Instance.TargetManager;
+        targetManager = targetMan;
         GameOver = false;
         CurrentRound = 1;
         GameEventBus.Register<TargetMessage>(this);

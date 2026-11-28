@@ -7,7 +7,7 @@ public class CompetitiveMode : AbsGameMode
 {
     float modifierChance = 0.3f;
 
-    public CompetitiveMode() : base()
+    public CompetitiveMode(TargetManager man) : base(man)
     {
         ModeType = EGameMode.Competitive;
 
@@ -17,7 +17,6 @@ public class CompetitiveMode : AbsGameMode
         currentRoundTargetCount = 8;
         SetupAllowedData();
         debugMode = false;
-        GameManager.Instance.SteamInterface.InitData();
         GameEventBus.Propagate(new ModeConfigurationMessage(ModeType, new TargetScoreParameters(true, true)));
     }
 

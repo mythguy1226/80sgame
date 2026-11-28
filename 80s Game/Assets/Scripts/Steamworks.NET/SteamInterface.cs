@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace SteamIntegration
 {
-    public class SteamInterface : MonoBehaviour, IGameplayListener<SteamAchievementEvent>, IGameplayListener<SteamDataUpdateEvent>, IGameplayListener<SteamServerUpdate>
+    public class SteamInterface : MonoBehaviour, IGameplayListener<SteamAchievementEvent>, IGameplayListener<SteamDataUpdateEvent>, IGameplayListener<SteamServerUpdate>,IGameplayListener<ModeConfigurationMessage>
     {
         private bool _connected = false;
         public bool IsConnected {  get { return _connected; } }
@@ -22,6 +22,7 @@ namespace SteamIntegration
                 GameEventBus.Register<SteamAchievementEvent>(this);
                 GameEventBus.Register<SteamDataUpdateEvent>(this);
                 GameEventBus.Register<SteamServerUpdate>(this);
+                GameEventBus.Register<ModeConfigurationMessage>(this);
                 m_GameOverlayActivated = Callback<GameOverlayActivated_t>.Create(OnGameOverlayActivated);
                 
                 //Configure language
@@ -46,6 +47,11 @@ namespace SteamIntegration
 
         public void OnGameplayEvent(SteamAchievementEvent callbackData) { 
             
+        }
+
+        public void OnGameplayEvent(ModeConfigurationMessage configMessage)
+        {
+            InitData();
         }
 
         public void OnGameplayEvent(SteamServerUpdate callbackData)
@@ -106,6 +112,7 @@ namespace SteamIntegration
             GameEventBus.Unregister<SteamAchievementEvent>(this);
             GameEventBus.Unregister<SteamDataUpdateEvent>(this);
             GameEventBus.Unregister<SteamServerUpdate>(this);
+            GameEventBus.Unregister<ModeConfigurationMessage>(this);
         }
 
         public void OnDestroy()
@@ -114,6 +121,7 @@ namespace SteamIntegration
             GameEventBus.Unregister<SteamAchievementEvent>(this);
             GameEventBus.Unregister<SteamDataUpdateEvent>(this);
             GameEventBus.Unregister<SteamServerUpdate>(this);
+            GameEventBus.Unregister<ModeConfigurationMessage>(this);
         }
     }
 }
