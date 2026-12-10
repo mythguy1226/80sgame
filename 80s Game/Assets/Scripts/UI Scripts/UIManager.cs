@@ -10,7 +10,7 @@ using GameplayEvents;
 using UnityEngine.InputSystem.LowLevel;
 //using UnityEngine.WSA;
 
-public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGameplayListener<ModeConfigurationMessage>
+public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGameplayListener<ModeConfigurationMessage>, IGameplayListener<ModifierCreatedEvent>
 {
 
     public static Action<int> pauseEvent;
@@ -64,6 +64,7 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGame
         achievementNotifs = new Queue<AchievementNotificationData>();
         GameEventBus.Register<GameStateEvent>(this);
         GameEventBus.Register<ModeConfigurationMessage>(this);
+        GameEventBus.Register<ModifierCreatedEvent>(this);
         SteamInterface.gameOverlayEvent += SystemInterruptPause;
     }
 
@@ -83,6 +84,16 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGame
         SetBackground(configMessage.GameMode);
     }
 
+    public void OnGameplayEvent(ModifierCreatedEvent evt)
+    {
+        // Instantiate UI and broadcast element creation
+        GameObject modUI = CreateModifierUI(evt.ModifierPrefab, evt.PlayerIndex);
+        int uniqueID = evt.ID;
+
+        UICreatedEvent uiEvent = new UICreatedEvent(modUI, uniqueID);
+        GameEventBus.Propagate<UICreatedEvent>(uiEvent);
+    }
+
     private void HandleRoundEndSignal(EGameMode eventGameMode)
     {
         scoreBehavior.ShowNewRoundText();
@@ -95,6 +106,7 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGame
     public void OnDisable()
     {
        GameEventBus.Unregister<GameStateEvent>(this);
+       GameEventBus.Unregister<ModifierCreatedEvent>(this);
     }
 
     private void Update()
@@ -264,5 +276,6 @@ public class UIManager : MonoBehaviour, IGameplayListener<GameStateEvent>, IGame
         pauseEvent = null;
         GameEventBus.Unregister<GameStateEvent>(this);
         GameEventBus.Unregister<ModeConfigurationMessage>(this);
+        GameEventBus.Unregister<ModifierCreatedEvent>(this);
     }
 }

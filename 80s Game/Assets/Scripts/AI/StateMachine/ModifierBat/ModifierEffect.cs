@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using GameplayEvents;
 
-public abstract class AbsModifierEffect : MonoBehaviour
+public abstract class AbsModifierEffect : MonoBehaviour, IGameplayListener<UICreatedEvent>
 {
     public enum ModType
     {
@@ -51,6 +52,7 @@ public abstract class AbsModifierEffect : MonoBehaviour
     Vector3 bobDownPos;
     float bobTime = 0.0f;
     float bobDirCoef = 1.0f;
+    Vector3 bobOffset = new Vector3(0.0f, 0.5f, 0.0f);
 
     // acquisition animation lerp field
     private float _motionValueCoefficient;
@@ -60,7 +62,6 @@ public abstract class AbsModifierEffect : MonoBehaviour
     // Start is called before the first frame update
     void Awake()
     {
-        InputManager.detectHitSub += ListenForShot;
         _Rb = GetComponent<Rigidbody2D>();
         modifierUIRefs = new List<GameObject>();
         animatedModifierUIElements = new List<GameObject>();
@@ -68,20 +69,40 @@ public abstract class AbsModifierEffect : MonoBehaviour
         maxEffectDuration = effectDuration;
 
         flickerTimer = lifeTime;
-        bobUpPos = transform.position + new Vector3(0.0f, 0.5f, 0.0f);
+        bobUpPos = transform.position + bobOffset;
         bobDownPos = transform.position;
 
         _motionValueCoefficient = -10.0f;
     }
 
+    private void OnEnable()
+    {
+        InputManager.detectHitSub += ListenForShot;
+        GameEventBus.Register<UICreatedEvent>(this);
+    }
+
     void OnDisable()
     {
-        InputManager.detectHitSub -= ListenForShot;
+        CleanupEvents();
     }
 
     private void OnDestroy()
     {
-        InputManager.detectHitSub -= ListenForShot; 
+        CleanupEvents();
+    }
+
+    /// <summary>
+    /// UI Creation event handler
+    /// </summary>
+    /// <param name="evt">Event containing all information of UI Creation</param>
+    public void OnGameplayEvent(UICreatedEvent evt)
+    {
+        // Set modifier UI
+        if(gameObject.GetInstanceID() == evt.ID)
+        {
+            modifierUIElement = evt.UIObj;
+            modifierUIRefs.Add(modifierUIElement);
+        }
     }
 
     // Called once every frame
@@ -140,19 +161,13 @@ public abstract class AbsModifierEffect : MonoBehaviour
                 bobDirCoef *= -1.0f;
 
             // Destroy modifier once timer is up
-            if(flickerTimer <= 0.0f)
-            {
-                InputManager.detectHitSub -= ListenForShot;
-                Destroy(gameObject);
-            }
+            if (flickerTimer <= 0.0f)
+                Despawn();
         }
 
         // Detect when modifier has fallen out of world
-        if(transform.position.y <= -10.0f && !bIsActive)
-        {
-            InputManager.detectHitSub -= ListenForShot;
-            Destroy(gameObject);
-        }    
+        if (transform.position.y <= -10.0f && !bIsActive)
+            Despawn();   
     }
 
     /// <summary>
@@ -229,7 +244,7 @@ public abstract class AbsModifierEffect : MonoBehaviour
     {
         if (activator == null)
         {
-            Destroy(gameObject);
+            Despawn();
             return;
         }
         // Activate the effect
@@ -289,8 +304,10 @@ public abstract class AbsModifierEffect : MonoBehaviour
     {
         if(modifierUIPrefab != null)
         {
-            modifierUIElement = GameManager.Instance.UIManager.CreateModifierUI(modifierUIPrefab, player);
-            modifierUIRefs.Add(modifierUIElement);
+            // Send request for UI element to be created
+            int uniqueID = gameObject.GetInstanceID();
+            ModifierCreatedEvent createEvent = new ModifierCreatedEvent(modifierUIPrefab, player, uniqueID);
+            GameEventBus.Propagate<ModifierCreatedEvent>(createEvent);
         }
     }
 
@@ -352,5 +369,23 @@ public abstract class AbsModifierEffect : MonoBehaviour
                 return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// Unsubscribe from input manager and destroy this object
+    /// </summary>
+    private void Despawn()
+    {
+        CleanupEvents();
+        Destroy(gameObject);
+    }
+
+    /// <summary>
+    /// Unregister from all events
+    /// </summary>
+    private void CleanupEvents()
+    {
+        InputManager.detectHitSub -= ListenForShot;
+        GameEventBus.Unregister<UICreatedEvent>(this);
     }
 }
